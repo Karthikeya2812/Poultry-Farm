@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Based Biosecurity for Poultry Farms</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+        }
+        
+        .hero-section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 2rem;
+        }
+        
+        .hero-container {
+            max-width: 1200px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4rem;
+        }
+        
+        .hero-content {
+            flex: 1;
+            color: white;
+            text-align: left;
+        }
+        
+        .hero-content h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+        }
+        
+        .hero-content p {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            opacity: 0.95;
+        }
+        
+        .hero-content .highlight {
+            color: #FFD700;
+            font-weight: 600;
+        }
+        
+        .hero-image {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .hero-image img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        
+        .get-started-btn {
+            display: inline-block;
+            margin-top: 2rem;
+            padding: 1rem 2.5rem;
+            background: #FFD700;
+            color: #333;
+            text-decoration: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .get-started-btn:hover {
+            background: #FFC107;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .features {
+            display: flex;
+            gap: 2rem;
+            margin-top: 1.5rem;
+        }
+        
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .feature-item span {
+            font-size: 1.5rem;
+        }
+        
+        .feature-item small {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        @media (max-width: 968px) {
+            .hero-container {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .hero-content {
+                text-align: center;
+            }
+            
+            .hero-content h1 {
+                font-size: 2.5rem;
+            }
+            
+            .features {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <section class="hero-section">
+        <div class="hero-container">
+            <div class="hero-content">
+                <h1>AI-Based Biosecurity for <span class="highlight">Poultry Farms</span></h1>
+                <p>Revolutionizing poultry farm management with cutting-edge artificial intelligence to ensure optimal biosecurity measures.</p>
+                <p>Our AI system monitors environmental conditions, detects potential threats, and provides real-time alerts to help you maintain a healthy and productive poultry farm.</p>
+                
+                <div class="features">
+                    <div class="feature-item">
+                        <span>🤖</span>
+                        <small>AI-Powered</small>
+                    </div>
+                    <div class="feature-item">
+                        <span>📊</span>
+                        <small>Real-Time Monitoring</small>
+                    </div>
+                    <div class="feature-item">
+                        <span>🛡️</span>
+                        <small>Biosecurity Focus</small>
+                    </div>
+                </div>
+                
+                <a href="/dashboard" class="get-started-btn">Get Started</a>
+            </div>
+            
+            <div class="hero-image">
+                <img src="{% static 'Farm.png' %}" alt="Poultry Farm AI Biosecurity">
+            </div>
+        </div>
+    </section>
+</body>
+</html>
+

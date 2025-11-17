@@ -1,0 +1,1775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Farm Management</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .navbar h1 {
+            display: inline-block;
+            margin-right: 2rem;
+        }
+        
+        .nav-links {
+            display: inline-block;
+            float: right;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            margin: 0 1rem;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+        
+        .nav-links a:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+        
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        .page-header h2 {
+            font-size: 2.5rem;
+            color: #333;
+        }
+        
+        .dashboard-layout {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .dashboard-left {
+            flex: 0 0 450px;
+        }
+        
+        .dashboard-right {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .form-container {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 2rem;
+        }
+        
+        .form-title {
+            font-size: 1.25rem;
+            color: #333;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #667eea;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-group label {
+            color: #333;
+            margin-bottom: 0.4rem;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        
+        .form-group input,
+        .form-group select {
+            padding: 0.6rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .btn-submit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.65rem 1.5rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: transform 0.3s;
+            flex: 1;
+        }
+        
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-cancel {
+            background: linear-gradient(135deg, #999 0%, #777 100%);
+        }
+        
+        .btn-edit {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            padding: 0.4rem 1rem;
+            border: none;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: transform 0.3s;
+            margin-right: 0.5rem;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        
+        .btn-edit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 3px 10px rgba(76, 175, 80, 0.4);
+        }
+        
+        .btn-delete {
+            background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+            color: white;
+            padding: 0.4rem 1rem;
+            border: none;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: transform 0.3s;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        
+        .btn-delete:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 3px 10px rgba(244, 67, 54, 0.4);
+        }
+        
+        .farms-container {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .farms-title {
+            font-size: 1.25rem;
+            color: #333;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #667eea;
+        }
+        
+        #farms-list {
+            overflow-x: auto;
+        }
+        
+        .farm-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+        
+        .farm-table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .farm-table th {
+            padding: 0.75rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+        
+        .farm-table td {
+            padding: 0.75rem;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 0.9rem;
+        }
+        
+        .farm-table td:last-child {
+            white-space: nowrap;
+        }
+        
+        .farm-table td:last-child .btn-edit,
+        .farm-table td:last-child .btn-delete {
+            display: inline-block;
+            margin-right: 0.5rem;
+            vertical-align: middle;
+        }
+        
+        .farm-table td:last-child .btn-delete {
+            margin-right: 0;
+        }
+        
+        .farm-table tbody tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #999;
+        }
+        
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+        
+        /* AI Prediction Section Styles */
+        .prediction-container {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin-top: 2rem;
+        }
+        
+        .prediction-title {
+            font-size: 1.25rem;
+            color: #333;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #667eea;
+        }
+        
+        .prediction-controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .select-record {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .select-record select {
+            width: 100%;
+            padding: 0.6rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .btn-predict {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.65rem 1.5rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: transform 0.3s;
+            align-self: flex-end;
+        }
+        
+        .btn-predict:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .prediction-result {
+            display: none;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+        }
+        
+        .risk-high {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+            color: white;
+        }
+        
+        .risk-moderate {
+            background: linear-gradient(135deg, #ffd166 0%, #ffb347 100%);
+            color: #333;
+        }
+        
+        .risk-healthy {
+            background: linear-gradient(135deg, #06d6a0 0%, #05b38a 100%);
+            color: white;
+        }
+        
+        .risk-unknown {
+            background: linear-gradient(135deg, #999 0%, #777 100%);
+            color: white;
+        }
+        
+        .risk-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        
+        .risk-confidence {
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .recommendations {
+            margin-top: 1rem;
+        }
+        
+        .recommendations h4 {
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+        
+        .recommendations ul {
+            padding-left: 1.5rem;
+        }
+        
+        .recommendations li {
+            margin-bottom: 0.3rem;
+        }
+        
+        @media (max-width: 1024px) {
+            .dashboard-layout {
+                flex-direction: column;
+            }
+            
+            .dashboard-left {
+                flex: 1;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 1rem;
+            }
+            
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            
+            .page-header h2 {
+                font-size: 1.8rem;
+            }
+            
+            .dashboard-layout {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .farm-table {
+                font-size: 0.85rem;
+            }
+            
+            .farm-table th,
+            .farm-table td {
+                padding: 0.5rem;
+            }
+            
+            .prediction-controls {
+                flex-direction: column;
+            }
+        }
+        
+        /* AI Chatbot Styles */
+        .chatbot-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        
+        .chatbot-toggle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+        }
+        
+        .chatbot-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+        }
+        
+        .chatbot-window {
+            position: absolute;
+            bottom: 70px;
+            right: 0;
+            width: 350px;
+            height: 500px;
+            max-height: 80vh;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .chatbot-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .chatbot-header h3 {
+            margin: 0;
+            font-size: 16px;
+        }
+        
+        .chatbot-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background 0.3s;
+        }
+        
+        .chatbot-close:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .chatbot-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-height: 0;
+        }
+        
+        .message {
+            padding: 10px 15px;
+            border-radius: 18px;
+            max-width: 80%;
+            word-wrap: break-word;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+        
+        .bot-message {
+            background: #f0f0f0;
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+        }
+        
+        .user-message {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .chatbot-input {
+            padding: 15px;
+            border-top: 1px solid #eee;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex-shrink: 0;
+            background: white;
+            position: relative;
+            min-height: fit-content;
+        }
+        
+        .chatbot-input-content {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 100px;
+            overflow-y: auto;
+            flex-shrink: 1;
+        }
+        
+        .chatbot-input-content::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .chatbot-input-content::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        .chatbot-input-content::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+        
+        .chatbot-input-content::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        
+        .upload-btn, .send-btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+        
+        .upload-btn {
+            background: #f0f0f0;
+            color: #333;
+        }
+        
+        .upload-btn:hover {
+            background: #e0e0e0;
+        }
+        
+        .send-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            flex-shrink: 0;
+            width: 100%;
+        }
+        
+        .send-btn:hover:not(:disabled) {
+            opacity: 0.9;
+        }
+        
+        .send-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .image-preview {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px;
+            background: #f9f9f9;
+            border-radius: 10px;
+            max-height: 100px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        
+        .image-preview img {
+            max-width: 70px;
+            max-height: 70px;
+            object-fit: cover;
+            border-radius: 5px;
+            flex-shrink: 0;
+        }
+        
+        .remove-image {
+            background: #ff4757;
+            color: white;
+            border: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        @media (max-width: 480px) {
+            .chatbot-window {
+                width: 300px;
+                height: 350px;
+            }
+        }
+        
+        /* Analytics and Visualization Styles */
+        .analytics-container {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin-top: 2rem;
+        }
+        
+        .analytics-title {
+            font-size: 1.25rem;
+            color: #333;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .stats-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+        }
+        
+        .stats-grid .stat-card {
+            flex: 1 1 150px;
+            min-width: 150px;
+        }
+        
+        .stats-grid::-webkit-scrollbar {
+            height: 6px;
+        }
+        
+        .stats-grid::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        .stats-grid::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+        
+        .stats-grid::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        
+        .stat-card.healthy {
+            background: linear-gradient(135deg, #06d6a0 0%, #05b38a 100%);
+        }
+        
+        .stat-card.warning {
+            background: linear-gradient(135deg, #ffd166 0%, #ffb347 100%);
+            color: #333;
+        }
+        
+        .stat-card.danger {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 0.5rem 0;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .charts-grid {
+            display: flex;
+            overflow-x: auto;
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+            padding-bottom: 1rem;
+            scroll-behavior: smooth;
+        }
+        
+        .charts-grid::-webkit-scrollbar {
+            height: 8px;
+        }
+        
+        .charts-grid::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        .charts-grid::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+        
+        .charts-grid::-webkit-scrollbar-thumb:hover {
+            background: #764ba2;
+        }
+        
+        .chart-container {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 10px;
+            position: relative;
+            height: 300px;
+        }
+        
+        .chart-title {
+            font-size: 1rem;
+            color: #333;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+        
+        .health-score-container {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .health-score-circle {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .health-score-value {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .health-score-label {
+            font-size: 1.2rem;
+            color: #666;
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <h1>🐔 Poultry Farm Management System</h1>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/dashboard">Dashboard</a>
+            <a href="#">About</a>
+            <a href="#">Contact</a>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="page-header">
+            <h2>Poultry Farm Monitoring Dashboard</h2>
+            <button class="btn-predict" onclick="toggleAnalytics()" id="analytics-toggle-btn">📊 Show Analytics</button>
+        </div>
+        
+        <div class="dashboard-layout">
+            <div class="dashboard-left">
+                <div class="form-container">
+                    <h3 class="form-title" id="form-title">Add New Record</h3>
+                    <form id="farm-form">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="date">Date</label>
+                                <input type="date" id="date" name="date" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="temperature">Temperature (°C)</label>
+                                <input type="number" id="temperature" name="temperature" step="0.1" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="humidity">Humidity (%)</label>
+                                <input type="number" id="humidity" name="humidity" step="0.1" min="0" max="100" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="ammonia-level">Ammonia Level (ppm)</label>
+                                <input type="number" id="ammonia-level" name="ammonia-level" step="0.01" min="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="feed-intake">Feed Intake (kg)</label>
+                                <input type="number" id="feed-intake" name="feed-intake" step="0.01" min="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="mortality-rate">Mortality Rate (%)</label>
+                                <input type="number" id="mortality-rate" name="mortality-rate" step="0.01" min="0" max="100" required>
+                            </div>
+                        </div>
+                        <div class="button-group">
+                            <button type="submit" class="btn-submit" id="submit-btn">Add Record</button>
+                            <button type="button" class="btn-submit btn-cancel" id="cancel-btn" onclick="cancelEdit()" style="display: none;">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="dashboard-right">
+                <div class="farms-container">
+                    <h3 class="farms-title">Monitoring Records</h3>
+                    <div id="farms-list">
+                        <table class="farm-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Temperature (°C)</th>
+                                    <th>Humidity (%)</th>
+                                    <th>Ammonia Level (ppm)</th>
+                                    <th>Feed Intake (kg)</th>
+                                    <th>Mortality Rate (%)</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="farms-table-body">
+                                <!-- Records will be added here dynamically -->
+                            </tbody>
+                        </table>
+                        <div id="empty-state" class="empty-state" style="display: none;">
+                            <div class="empty-state-icon">📊</div>
+                            <p>No records yet. Add your first monitoring data on the left!</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Analytics and Visualization Section - Moved here -->
+                <div class="analytics-container" id="analytics-container" style="display: none;">
+                    <h3 class="analytics-title">
+                        <span>📊 Analytics & Insights</span>
+                        <button class="btn-predict" onclick="toggleAnalytics()" style="padding: 0.4rem 1rem; font-size: 0.85rem;">Hide Analytics</button>
+                    </h3>
+                    
+                    <!-- Statistics Cards - Horizontal Layout -->
+                    <div class="stats-grid" id="stats-grid">
+                        <!-- Stats will be populated dynamically -->
+                    </div>
+                    
+                    <!-- Health Score - Horizontal -->
+                    <div class="health-score-container" style="display: flex; align-items: center; gap: 2rem; text-align: left;">
+                        <div style="flex-shrink: 0;">
+                            <h4 style="margin-bottom: 0.5rem; color: #333;">Overall Farm Health Score</h4>
+                            <div class="health-score-circle" style="width: 120px; height: 120px;">
+                                <div>
+                                    <div class="health-score-value" id="health-score-value" style="font-size: 2.5rem;">0</div>
+                                    <div class="health-score-label" style="font-size: 1rem;">/ 100</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="flex: 1;">
+                            <div class="chart-container" style="height: 200px; margin: 0;">
+                                <div class="chart-title">All Parameters Overview</div>
+                                <canvas id="overview-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Charts Grid - Horizontal Scrollable -->
+                    <div class="charts-grid" style="display: flex; overflow-x: auto; gap: 1.5rem; padding-bottom: 1rem;">
+                        <div class="chart-container" style="min-width: 400px; flex-shrink: 0;">
+                            <div class="chart-title">Temperature Trend (°C)</div>
+                            <canvas id="temperature-chart"></canvas>
+                        </div>
+                        <div class="chart-container" style="min-width: 400px; flex-shrink: 0;">
+                            <div class="chart-title">Humidity Trend (%)</div>
+                            <canvas id="humidity-chart"></canvas>
+                        </div>
+                        <div class="chart-container" style="min-width: 400px; flex-shrink: 0;">
+                            <div class="chart-title">Ammonia Level (ppm)</div>
+                            <canvas id="ammonia-chart"></canvas>
+                        </div>
+                        <div class="chart-container" style="min-width: 400px; flex-shrink: 0;">
+                            <div class="chart-title">Feed Intake (kg)</div>
+                            <canvas id="feed-chart"></canvas>
+                        </div>
+                        <div class="chart-container" style="min-width: 400px; flex-shrink: 0;">
+                            <div class="chart-title">Mortality Rate (%)</div>
+                            <canvas id="mortality-chart"></canvas>
+                        </div>
+                        <div class="chart-container" style="min-width: 400px; flex-shrink: 0;">
+                            <div class="chart-title">Risk Level Trend</div>
+                            <canvas id="risk-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- AI Prediction Section -->
+                <div class="prediction-container">
+                    <h3 class="prediction-title">AI Disease Risk Prediction</h3>
+                    <div class="prediction-controls">
+                        <div class="select-record">
+                            <label for="record-select">Select a record for prediction:</label>
+                            <select id="record-select">
+                                <option value="">-- Select a record --</option>
+                            </select>
+                        </div>
+                        <button class="btn-predict" id="predict-btn" disabled>Predict Disease Risk</button>
+                    </div>
+                    <div class="prediction-result" id="prediction-result">
+                        <div class="risk-title" id="risk-title">Risk Level: Unknown</div>
+                        <div class="risk-confidence" id="risk-confidence">Confidence: 0%</div>
+                        <div class="recommendations">
+                            <h4>Recommendations:</h4>
+                            <ul id="recommendations-list">
+                                <li>No recommendations available</li>
+                            </ul>
+                        </div>
+                        <!-- WhatsApp Integration -->
+                        <div class="whatsapp-section" style="margin-top: 20px; padding-top: 15px; border-top: 1px solid #eee;">
+                            <h4>Send via WhatsApp:</h4>
+                            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                                <input type="tel" id="whatsapp-number" placeholder="Enter phone number (e.g., +1234567890)" 
+                                       style="flex: 1; min-width: 200px; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+                                <button class="btn-predict" id="whatsapp-send-btn" onclick="sendWhatsAppMessage()" 
+                                        style="background: #25D366; padding: 8px 15px;">
+                                    Send via WhatsApp
+                                </button>
+                            </div>
+                            <div id="whatsapp-message" style="margin-top: 10px; font-size: 0.9rem; color: #666;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let farms = [];
+        let editingIndex = -1;
+        
+        // Load farms from localStorage on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set default date to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('date').value = today;
+            
+            const savedFarms = localStorage.getItem('farms');
+            if (savedFarms) {
+                farms = JSON.parse(savedFarms);
+                displayFarms();
+                updateRecordSelector();
+            }
+        });
+        
+        // Handle form submission
+        document.getElementById('farm-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const farmData = {
+                date: document.getElementById('date').value,
+                temperature: parseFloat(document.getElementById('temperature').value),
+                humidity: parseFloat(document.getElementById('humidity').value),
+                ammoniaLevel: parseFloat(document.getElementById('ammonia-level').value),
+                feedIntake: parseFloat(document.getElementById('feed-intake').value),
+                mortalityRate: parseFloat(document.getElementById('mortality-rate').value)
+            };
+            
+            if (editingIndex >= 0) {
+                // Update existing record
+                farms[editingIndex] = farmData;
+                editingIndex = -1;
+                document.getElementById('form-title').textContent = 'Add New Record';
+                document.getElementById('submit-btn').textContent = 'Add Record';
+                document.getElementById('cancel-btn').style.display = 'none';
+            } else {
+                // Add new record
+                farms.push(farmData);
+            }
+            
+            // Save to localStorage
+            localStorage.setItem('farms', JSON.stringify(farms));
+            
+            // Reset form
+            document.getElementById('farm-form').reset();
+            
+            // Reset date to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('date').value = today;
+            
+            // Refresh display
+            displayFarms();
+            updateRecordSelector();
+            updateAnalytics(); // Update charts when data changes
+        });
+        
+        function displayFarms() {
+            const tbody = document.getElementById('farms-table-body');
+            const emptyState = document.getElementById('empty-state');
+            
+            if (farms.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.style.display = 'block';
+            } else {
+                emptyState.style.display = 'none';
+                tbody.innerHTML = '';
+                
+                farms.forEach((farm, index) => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${formatDate(farm.date)}</td>
+                        <td>${farm.temperature}°C</td>
+                        <td>${farm.humidity}%</td>
+                        <td>${farm.ammoniaLevel} ppm</td>
+                        <td>${farm.feedIntake} kg</td>
+                        <td>${farm.mortalityRate}%</td>
+                        <td>
+                            <button class="btn-edit" onclick="editFarm(${index})">✏️ Edit</button>
+                            <button class="btn-delete" onclick="deleteFarm(${index})">🗑️ Delete</button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+        }
+        
+        function editFarm(index) {
+            const farm = farms[index];
+            editingIndex = index;
+            
+            // Populate form with data
+            document.getElementById('date').value = farm.date;
+            document.getElementById('temperature').value = farm.temperature;
+            document.getElementById('humidity').value = farm.humidity;
+            document.getElementById('ammonia-level').value = farm.ammoniaLevel;
+            document.getElementById('feed-intake').value = farm.feedIntake;
+            document.getElementById('mortality-rate').value = farm.mortalityRate;
+            
+            // Update UI
+            document.getElementById('form-title').textContent = 'Edit Record Details';
+            document.getElementById('submit-btn').textContent = 'Update Record';
+            document.getElementById('cancel-btn').style.display = 'inline-block';
+            
+            // Scroll to form on the left
+            document.querySelector('.dashboard-left').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        
+        function cancelEdit() {
+            editingIndex = -1;
+            document.getElementById('farm-form').reset();
+            // Reset date to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('date').value = today;
+            document.getElementById('form-title').textContent = 'Add New Record';
+            document.getElementById('submit-btn').textContent = 'Add Record';
+            document.getElementById('cancel-btn').style.display = 'none';
+        }
+        
+        function deleteFarm(index) {
+            if (confirm('Are you sure you want to delete this record?')) {
+                farms.splice(index, 1);
+                localStorage.setItem('farms', JSON.stringify(farms));
+                displayFarms();
+                updateRecordSelector();
+                updateAnalytics(); // Update charts when data is deleted
+            }
+        }
+        
+        function formatDate(dateString) {
+            if (!dateString) return '';
+            const date = new Date(dateString);
+            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            return date.toLocaleDateString('en-US', options);
+        }
+        
+        // AI Prediction Functions
+        function updateRecordSelector() {
+            const selector = document.getElementById('record-select');
+            selector.innerHTML = '<option value="">-- Select a record --</option>';
+            
+            farms.forEach((farm, index) => {
+                const option = document.createElement('option');
+                option.value = index;
+                option.textContent = `${formatDate(farm.date)} - Temp: ${farm.temperature}°C, Humidity: ${farm.humidity}%`;
+                selector.appendChild(option);
+            });
+            
+            // Enable/disable predict button based on selection
+            document.getElementById('predict-btn').disabled = farms.length === 0;
+        }
+        
+        // Handle record selection
+        document.getElementById('record-select').addEventListener('change', function() {
+            const selectedIndex = this.value;
+            document.getElementById('predict-btn').disabled = selectedIndex === '';
+        });
+        
+        // Handle prediction button click
+        document.getElementById('predict-btn').addEventListener('click', function() {
+            const selectedIndex = document.getElementById('record-select').value;
+            if (selectedIndex === '') return;
+            
+            const selectedRecord = farms[selectedIndex];
+            
+            // Prepare data for prediction
+            const predictionData = {
+                temperature: selectedRecord.temperature,
+                humidity: selectedRecord.humidity,
+                ammonia_level: selectedRecord.ammoniaLevel,
+                feed_intake: selectedRecord.feedIntake,
+                mortality_rate: selectedRecord.mortalityRate
+            };
+            
+            // Send request to Django backend
+            fetch('/home/predict/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify(predictionData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                displayPredictionResult(data);
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                displayPredictionResult({risk_level: 'Unknown', confidence: 0, recommendations: ['Error occurred during prediction']});
+            });
+        });
+        
+        function displayPredictionResult(result) {
+            const resultDiv = document.getElementById('prediction-result');
+            const titleDiv = document.getElementById('risk-title');
+            const confidenceDiv = document.getElementById('risk-confidence');
+            const recommendationsList = document.getElementById('recommendations-list');
+            
+            // Set risk level and styling
+            titleDiv.textContent = `Risk Level: ${result.risk_level}`;
+            confidenceDiv.textContent = `Confidence: ${result.confidence}%`;
+            
+            // Clear previous classes and add new one
+            resultDiv.className = 'prediction-result';
+            if (result.risk_level === 'High Risk') {
+                resultDiv.classList.add('risk-high');
+            } else if (result.risk_level === 'Moderate Risk') {
+                resultDiv.classList.add('risk-moderate');
+            } else if (result.risk_level === 'Healthy') {
+                resultDiv.classList.add('risk-healthy');
+            } else {
+                resultDiv.classList.add('risk-unknown');
+            }
+            
+            // Display recommendations
+            recommendationsList.innerHTML = '';
+            if (result.recommendations && result.recommendations.length > 0) {
+                result.recommendations.forEach(rec => {
+                    const li = document.createElement('li');
+                    li.textContent = rec;
+                    recommendationsList.appendChild(li);
+                });
+            } else {
+                const li = document.createElement('li');
+                li.textContent = 'No recommendations available';
+                recommendationsList.appendChild(li);
+            }
+            
+            // Show the result
+            resultDiv.style.display = 'block';
+        }
+        
+        // Helper function to get CSRF token
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        
+        // WhatsApp messaging function
+        function sendWhatsAppMessage() {
+            const phoneNumber = document.getElementById('whatsapp-number').value;
+            const riskTitle = document.getElementById('risk-title').textContent;
+            const riskConfidence = document.getElementById('risk-confidence').textContent;
+            const recommendations = Array.from(document.getElementById('recommendations-list').children)
+                .map(li => li.textContent).join('\n• ');
+            
+            if (!phoneNumber) {
+                alert('Please enter a phone number');
+                return;
+            }
+            
+            // Format the message
+            const message = `*AI Disease Risk Prediction Report*
+            
+${riskTitle}
+${riskConfidence}
+
+*Recommendations:*
+• ${recommendations}
+            
+*Report generated by Poultry Farm Management System*`;
+            
+            // Create WhatsApp URL (this opens WhatsApp Web or the app)
+            const encodedMessage = encodeURIComponent(message);
+            const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodedMessage}`;
+            
+            // Open WhatsApp in a new tab
+            window.open(whatsappUrl, '_blank');
+            
+            // Show confirmation message
+            document.getElementById('whatsapp-message').innerHTML = 
+                `<span style="color: green;">Opening WhatsApp to send message to ${phoneNumber}...</span>`;
+        }
+        
+        // Analytics and Visualization Functions
+        let chartInstances = {};
+        
+        function toggleAnalytics() {
+            const container = document.getElementById('analytics-container');
+            const btn = document.getElementById('analytics-toggle-btn');
+            
+            if (container.style.display === 'none' || !container.style.display) {
+                container.style.display = 'block';
+                btn.textContent = '📊 Hide Analytics';
+                updateAnalytics();
+            } else {
+                container.style.display = 'none';
+                btn.textContent = '📊 Show Analytics';
+            }
+        }
+        
+        function updateAnalytics() {
+            if (farms.length === 0) {
+                document.getElementById('stats-grid').innerHTML = '<p style="text-align: center; color: #999; padding: 2rem;">No data available for analytics. Add some records first!</p>';
+                return;
+            }
+            
+            updateStatistics();
+            updateCharts();
+            updateHealthScore();
+        }
+        
+        function updateStatistics() {
+            const stats = calculateStatistics();
+            const statsGrid = document.getElementById('stats-grid');
+            
+            statsGrid.innerHTML = `
+                <div class="stat-card ${getStatCardClass(stats.avgTemp, 20, 30)}">
+                    <div class="stat-label">Avg Temperature</div>
+                    <div class="stat-value">${stats.avgTemp.toFixed(1)}°C</div>
+                </div>
+                <div class="stat-card ${getStatCardClass(stats.avgHumidity, 50, 70)}">
+                    <div class="stat-label">Avg Humidity</div>
+                    <div class="stat-value">${stats.avgHumidity.toFixed(1)}%</div>
+                </div>
+                <div class="stat-card ${getStatCardClass(stats.avgAmmonia, 0, 5, true)}">
+                    <div class="stat-label">Avg Ammonia</div>
+                    <div class="stat-value">${stats.avgAmmonia.toFixed(2)} ppm</div>
+                </div>
+                <div class="stat-card ${getStatCardClass(stats.avgFeed, 70, 100)}">
+                    <div class="stat-label">Avg Feed Intake</div>
+                    <div class="stat-value">${stats.avgFeed.toFixed(1)} kg</div>
+                </div>
+                <div class="stat-card ${getStatCardClass(stats.avgMortality, 0, 2, true)}">
+                    <div class="stat-label">Avg Mortality</div>
+                    <div class="stat-value">${stats.avgMortality.toFixed(2)}%</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Records</div>
+                    <div class="stat-value">${farms.length}</div>
+                </div>
+            `;
+        }
+        
+        function getStatCardClass(value, min, max, reverse = false) {
+            if (reverse) {
+                // For values where lower is better (ammonia, mortality)
+                if (value > max) return 'danger';
+                if (value > min) return 'warning';
+                return 'healthy';
+            } else {
+                // For values where middle range is optimal
+                if (value < min || value > max) return 'danger';
+                if (value < min * 1.1 || value > max * 0.9) return 'warning';
+                return 'healthy';
+            }
+        }
+        
+        function calculateStatistics() {
+            if (farms.length === 0) {
+                return {
+                    avgTemp: 0, avgHumidity: 0, avgAmmonia: 0,
+                    avgFeed: 0, avgMortality: 0,
+                    minTemp: 0, maxTemp: 0, minHumidity: 0, maxHumidity: 0
+                };
+            }
+            
+            const temps = farms.map(f => f.temperature);
+            const humidities = farms.map(f => f.humidity);
+            const ammonias = farms.map(f => f.ammoniaLevel);
+            const feeds = farms.map(f => f.feedIntake);
+            const mortalities = farms.map(f => f.mortalityRate);
+            
+            return {
+                avgTemp: temps.reduce((a, b) => a + b, 0) / temps.length,
+                avgHumidity: humidities.reduce((a, b) => a + b, 0) / humidities.length,
+                avgAmmonia: ammonias.reduce((a, b) => a + b, 0) / ammonias.length,
+                avgFeed: feeds.reduce((a, b) => a + b, 0) / feeds.length,
+                avgMortality: mortalities.reduce((a, b) => a + b, 0) / mortalities.length,
+                minTemp: Math.min(...temps),
+                maxTemp: Math.max(...temps),
+                minHumidity: Math.min(...humidities),
+                maxHumidity: Math.max(...humidities)
+            };
+        }
+        
+        function updateCharts() {
+            if (farms.length === 0) return;
+            
+            // Sort farms by date
+            const sortedFarms = [...farms].sort((a, b) => new Date(a.date) - new Date(b.date));
+            const labels = sortedFarms.map(f => formatDate(f.date));
+            
+            // Overview Chart - All parameters normalized
+            const stats = calculateStatistics();
+            updateChart('overview-chart', {
+                labels: ['Temperature', 'Humidity', 'Ammonia', 'Feed', 'Mortality'],
+                datasets: [{
+                    label: 'Normalized Values',
+                    data: [
+                        (stats.avgTemp / 40) * 100,  // Normalize to 0-100
+                        stats.avgHumidity,           // Already 0-100
+                        (stats.avgAmmonia / 20) * 100, // Normalize
+                        (stats.avgFeed / 150) * 100,   // Normalize
+                        stats.avgMortality            // Already 0-100
+                    ],
+                    backgroundColor: [
+                        'rgba(102, 126, 234, 0.6)',
+                        'rgba(6, 214, 160, 0.6)',
+                        'rgba(255, 107, 107, 0.6)',
+                        'rgba(255, 209, 102, 0.6)',
+                        'rgba(238, 90, 82, 0.6)'
+                    ],
+                    borderColor: [
+                        'rgb(102, 126, 234)',
+                        'rgb(6, 214, 160)',
+                        'rgb(255, 107, 107)',
+                        'rgb(255, 209, 102)',
+                        'rgb(238, 90, 82)'
+                    ],
+                    borderWidth: 2
+                }]
+            }, 'bar');
+            
+            // Temperature Chart
+            updateChart('temperature-chart', {
+                labels: labels,
+                datasets: [{
+                    label: 'Temperature (°C)',
+                    data: sortedFarms.map(f => f.temperature),
+                    borderColor: 'rgb(102, 126, 234)',
+                    backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            }, 'line');
+            
+            // Humidity Chart
+            updateChart('humidity-chart', {
+                labels: labels,
+                datasets: [{
+                    label: 'Humidity (%)',
+                    data: sortedFarms.map(f => f.humidity),
+                    borderColor: 'rgb(6, 214, 160)',
+                    backgroundColor: 'rgba(6, 214, 160, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            }, 'line');
+            
+            // Ammonia Chart
+            updateChart('ammonia-chart', {
+                labels: labels,
+                datasets: [{
+                    label: 'Ammonia (ppm)',
+                    data: sortedFarms.map(f => f.ammoniaLevel),
+                    borderColor: 'rgb(255, 107, 107)',
+                    backgroundColor: 'rgba(255, 107, 107, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            }, 'line');
+            
+            // Feed Intake Chart
+            updateChart('feed-chart', {
+                labels: labels,
+                datasets: [{
+                    label: 'Feed Intake (kg)',
+                    data: sortedFarms.map(f => f.feedIntake),
+                    borderColor: 'rgb(255, 209, 102)',
+                    backgroundColor: 'rgba(255, 209, 102, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            }, 'line');
+            
+            // Mortality Chart
+            updateChart('mortality-chart', {
+                labels: labels,
+                datasets: [{
+                    label: 'Mortality Rate (%)',
+                    data: sortedFarms.map(f => f.mortalityRate),
+                    borderColor: 'rgb(238, 90, 82)',
+                    backgroundColor: 'rgba(238, 90, 82, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            }, 'line');
+            
+            // Risk Level Chart (calculate risk for each record)
+            const riskScores = sortedFarms.map(f => {
+                const result = predict_disease_risk(f.temperature, f.humidity, f.ammoniaLevel, f.feedIntake, f.mortalityRate);
+                if (result.risk_level === 'High Risk') return 3;
+                if (result.risk_level === 'Moderate Risk') return 2;
+                return 1;
+            });
+            
+            updateChart('risk-chart', {
+                labels: labels,
+                datasets: [{
+                    label: 'Risk Level',
+                    data: riskScores,
+                    borderColor: 'rgb(118, 75, 162)',
+                    backgroundColor: 'rgba(118, 75, 162, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            }, 'line');
+        }
+        
+        function updateChart(canvasId, data, type = 'line') {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+            
+            // Destroy existing chart if it exists
+            if (chartInstances[canvasId]) {
+                chartInstances[canvasId].destroy();
+            }
+            
+            // Create new chart
+            chartInstances[canvasId] = new Chart(canvas, {
+                type: type,
+                data: data,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        }
+                    },
+                    scales: type === 'line' ? {
+                        y: {
+                            beginAtZero: false
+                        }
+                    } : {}
+                }
+            });
+        }
+        
+        function updateHealthScore() {
+            if (farms.length === 0) {
+                document.getElementById('health-score-value').textContent = '0';
+                return;
+            }
+            
+            // Calculate health score based on all parameters
+            let score = 100;
+            const stats = calculateStatistics();
+            
+            // Temperature scoring (optimal: 20-30°C)
+            if (stats.avgTemp < 15 || stats.avgTemp > 35) score -= 20;
+            else if (stats.avgTemp < 18 || stats.avgTemp > 32) score -= 10;
+            else if (stats.avgTemp >= 20 && stats.avgTemp <= 30) score += 5;
+            
+            // Humidity scoring (optimal: 50-70%)
+            if (stats.avgHumidity < 40 || stats.avgHumidity > 80) score -= 15;
+            else if (stats.avgHumidity < 45 || stats.avgHumidity > 75) score -= 8;
+            else if (stats.avgHumidity >= 50 && stats.avgHumidity <= 70) score += 5;
+            
+            // Ammonia scoring (lower is better, optimal: <5ppm)
+            if (stats.avgAmmonia > 10) score -= 25;
+            else if (stats.avgAmmonia > 5) score -= 10;
+            else if (stats.avgAmmonia < 3) score += 5;
+            
+            // Feed intake scoring (optimal: 70-100kg)
+            if (stats.avgFeed < 50) score -= 15;
+            else if (stats.avgFeed < 70) score -= 8;
+            else if (stats.avgFeed >= 70 && stats.avgFeed <= 100) score += 5;
+            
+            // Mortality scoring (lower is better, optimal: <2%)
+            if (stats.avgMortality > 5) score -= 20;
+            else if (stats.avgMortality > 2) score -= 10;
+            else if (stats.avgMortality < 1) score += 5;
+            
+            // Ensure score is between 0 and 100
+            score = Math.max(0, Math.min(100, score));
+            
+            document.getElementById('health-score-value').textContent = Math.round(score);
+            
+            // Update health score color
+            const scoreElement = document.getElementById('health-score-value');
+            if (score >= 80) {
+                scoreElement.style.color = '#06d6a0';
+            } else if (score >= 60) {
+                scoreElement.style.color = '#ffd166';
+            } else {
+                scoreElement.style.color = '#ff6b6b';
+            }
+        }
+        
+        // Make predict_disease_risk available globally for charts
+        function predict_disease_risk(temperature, humidity, ammonia_level, feed_intake, mortality_rate) {
+            let risk_score = 0;
+            
+            if (temperature < 15 || temperature > 35) risk_score += 1;
+            if (humidity < 40 || humidity > 80) risk_score += 1;
+            if (ammonia_level > 10) risk_score += 2;
+            else if (ammonia_level > 5) risk_score += 1;
+            if (feed_intake < 70) risk_score += 1;
+            if (mortality_rate > 5) risk_score += 2;
+            else if (mortality_rate > 2) risk_score += 1;
+            
+            if (risk_score >= 4) {
+                return { risk_level: 'High Risk', confidence: 90 };
+            } else if (risk_score >= 2) {
+                return { risk_level: 'Moderate Risk', confidence: 70 };
+            } else {
+                return { risk_level: 'Healthy', confidence: 85 };
+            }
+        }
+    </script>
+    
+    <!-- AI Chatbot -->
+    <div class="chatbot-container">
+        <!-- Chatbot Toggle Button -->
+        <button class="chatbot-toggle" id="chatbotToggle">
+            <span>🤖</span>
+        </button>
+        
+        <!-- Chatbot Window -->
+        <div class="chatbot-window" id="chatbotWindow">
+            <div class="chatbot-header">
+                <h3>AI Poultry Health Assistant</h3>
+                <button class="chatbot-close" id="chatbotClose">×</button>
+            </div>
+            <div class="chatbot-messages" id="chatbotMessages">
+                <div class="message bot-message">
+                    Hello! I'm your AI Poultry Health Assistant. Please upload an image of your poultry to analyze its health condition.
+                </div>
+            </div>
+            <div class="chatbot-input">
+                <div class="chatbot-input-content">
+                    <input type="file" id="imageUpload" accept="image/*" style="display: none;">
+                    <button class="upload-btn" id="uploadBtn">📎 Upload Image</button>
+                    <div class="image-preview" id="imagePreview" style="display: none;">
+                        <img id="previewImage" src="" alt="Preview">
+                        <button class="remove-image" id="removeImage">×</button>
+                    </div>
+                </div>
+                <button class="send-btn" id="sendBtn" disabled>🔍 Analyze Image</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Chatbot functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const chatbotToggle = document.getElementById('chatbotToggle');
+            const chatbotWindow = document.getElementById('chatbotWindow');
+            const chatbotClose = document.getElementById('chatbotClose');
+            const uploadBtn = document.getElementById('uploadBtn');
+            const imageUpload = document.getElementById('imageUpload');
+            const imagePreview = document.getElementById('imagePreview');
+            const previewImage = document.getElementById('previewImage');
+            const removeImage = document.getElementById('removeImage');
+            const sendBtn = document.getElementById('sendBtn');
+            const chatbotMessages = document.getElementById('chatbotMessages');
+            
+            // Toggle chatbot visibility
+            chatbotToggle.addEventListener('click', function() {
+                chatbotWindow.style.display = chatbotWindow.style.display === 'flex' ? 'none' : 'flex';
+            });
+            
+            // Close chatbot
+            chatbotClose.addEventListener('click', function() {
+                chatbotWindow.style.display = 'none';
+            });
+            
+            // Open file dialog
+            uploadBtn.addEventListener('click', function() {
+                imageUpload.click();
+            });
+            
+            // Handle image upload
+            imageUpload.addEventListener('change', function(e) {
+                if (this.files && this.files[0]) {
+                    const file = this.files[0];
+                    const reader = new FileReader();
+                    
+                    reader.onload = function(e) {
+                        previewImage.src = e.target.result;
+                        imagePreview.style.display = 'flex';
+                        sendBtn.disabled = false;
+                        
+                        // Add user message
+                        addMessage('User uploaded an image for analysis.', 'user');
+                    }
+                    
+                    reader.readAsDataURL(file);
+                }
+            });
+            
+            // Remove image
+            removeImage.addEventListener('click', function() {
+                imageUpload.value = '';
+                imagePreview.style.display = 'none';
+                sendBtn.disabled = true;
+            });
+            
+            // Send image for analysis
+            sendBtn.addEventListener('click', function() {
+                if (imageUpload.files && imageUpload.files[0]) {
+                    analyzePoultryImage(imageUpload.files[0]);
+                }
+            });
+            
+            // Add message to chat
+            function addMessage(text, sender) {
+                const messageDiv = document.createElement('div');
+                messageDiv.classList.add('message');
+                messageDiv.classList.add(sender + '-message');
+                // Preserve line breaks in messages
+                messageDiv.style.whiteSpace = 'pre-wrap';
+                messageDiv.textContent = text;
+                chatbotMessages.appendChild(messageDiv);
+                chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+            }
+            
+            // Analyze poultry image using Gemini API
+            function analyzePoultryImage(imageFile) {
+                // Add loading message
+                addMessage('Analyzing image... Please wait.', 'bot');
+                sendBtn.disabled = true;
+                
+                // Create FormData object
+                const formData = new FormData();
+                formData.append('image', imageFile);
+                
+                // Send request to Django backend
+                fetch('/home/analyze-image/', {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken')
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    // Remove loading message
+                    chatbotMessages.removeChild(chatbotMessages.lastChild);
+                    
+                    if (data.error) {
+                        // Format error message - preserve line breaks
+                        let errorMsg = data.error;
+                        // Replace \n with actual line breaks for better display
+                        errorMsg = errorMsg.replace(/\\n/g, '\n');
+                        addMessage('Error: ' + errorMsg, 'bot');
+                    } else {
+                        // Display health status if available
+                        if (data.health_status) {
+                            addMessage('🏥 Health Status: ' + data.health_status, 'bot');
+                        }
+                        // Display analysis
+                        addMessage(data.analysis, 'bot');
+                        // Display recommendations
+                        if (data.recommendations && data.recommendations.length > 0) {
+                            let recommendationsText = "💡 Recommendations:\n";
+                            data.recommendations.forEach(rec => {
+                                recommendationsText += "• " + rec + "\n";
+                            });
+                            addMessage(recommendationsText, 'bot');
+                        }
+                    }
+                    
+                    // Reset UI
+                    imageUpload.value = '';
+                    imagePreview.style.display = 'none';
+                    sendBtn.disabled = true;
+                })
+                .catch(error => {
+                    // Remove loading message
+                    chatbotMessages.removeChild(chatbotMessages.lastChild);
+                    
+                    addMessage('Error: Failed to analyze image. Please try again.', 'bot');
+                    console.error('Error:', error);
+                    
+                    // Reset UI
+                    imageUpload.value = '';
+                    imagePreview.style.display = 'none';
+                    sendBtn.disabled = true;
+                });
+            }
+        });
+    </script>
+</body>
+</html>
